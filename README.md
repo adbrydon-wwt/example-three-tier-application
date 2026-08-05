@@ -130,3 +130,15 @@ DATABASE_URL=postgres://app:app@localhost:5432/app npx node-pg-migrate down
 ```
 
 When running via Docker Compose the `migrate` service handles this automatically on startup.
+
+## Local Development
+
+### Getting Started Locally
+
+Use Docker Compose to start the full stack application:
+
+```bash
+docker-compose up --build
+```
+
+The application will be available at: [http://localhost:8080](http://localhost:8080)
