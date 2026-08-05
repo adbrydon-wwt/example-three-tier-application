@@ -18,6 +18,16 @@ Browser → Web (Next.js :3000) → API (Express :3001) → PostgreSQL
 
 The app is a simple task manager (to-do list) that demonstrates how the three tiers communicate.
 
+## Local Development
+
+Start the full stack using Docker Compose:
+
+```bash
+docker compose up --build
+```
+
+Once running, the application is available at: http://localhost
+
 ## Running locally with Docker Compose
 
 ### Prerequisites
