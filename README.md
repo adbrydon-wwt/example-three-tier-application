@@ -2,6 +2,15 @@
 
 A reference implementation of a three-tier web application: a Next.js frontend, an Express REST API, and a PostgreSQL database. It runs locally with Docker Compose and deploys to Google Cloud Platform (Cloud Run + Cloud SQL) via Terraform.
 
+## Table of contents
+
+- [Architecture](#architecture)
+- [Running locally with Docker Compose](#running-locally-with-docker-compose)
+- [Project structure](#project-structure)
+- [Deploying to GCP](#deploying-to-gcp)
+- [Database migrations](#database-migrations)
+- [Troubleshooting](#troubleshooting)
+
 ## Architecture
 
 ```
@@ -130,3 +139,38 @@ DATABASE_URL=postgres://app:app@localhost:5432/app npx node-pg-migrate down
 ```
 
 When running via Docker Compose the `migrate` service handles this automatically on startup.
+
+## Troubleshooting
+
+### Port 5432 already in use
+
+**Symptom:** `docker compose up` fails with an error such as:
+```
+Error starting userland proxy: listen tcp4 0.0.0.0:5432: bind: address already in use
+```
+or migrations fail immediately because `localhost:5432` resolves to a pre-existing local PostgreSQL instance instead of the containerised one.
+
+**Cause:** A PostgreSQL instance is already running on the host and occupying port 5432.
+
+**Fix — option A (recommended):** Stop the local PostgreSQL service before starting the stack:
+```bash
+# macOS (Homebrew)
+brew services stop postgresql
+
+# Linux (systemd)
+sudo systemctl stop postgresql
+```
+Then run `docker compose up --build` as normal.
+
+**Fix — option B:** Map the containerised postgres to a different host port so both can coexist. Add a `ports` entry to the `postgres` service in `docker-compose.yml`:
+```yaml
+postgres:
+  image: postgres:17-alpine
+  ports:
+    - "5433:5432"   # exposes container postgres on host port 5433
+```
+Then use port `5433` in any manual `DATABASE_URL` connection strings:
+```bash
+DATABASE_URL=postgres://app:app@localhost:5433/app npx node-pg-migrate up
+```
+The inter-container connections (`postgres://app:app@postgres:5432/app`) are unaffected — they use the internal Docker network and do not go through the host port.
