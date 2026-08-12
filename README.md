@@ -66,6 +66,46 @@ The API is not exposed directly, but you can reach it through the web container 
 | POST | `/tasks` | Create a task (`{ "title": "..." }`) |
 | PATCH | `/tasks/:id` | Update a task (`{ "completed": true }` or `{ "title": "..." }`) |
 
+## Local development
+
+Run each tier directly on your machine without Docker, using the PostgreSQL container for the database.
+
+### Prerequisites
+
+- [Node.js 22](https://nodejs.org/) (matches the Docker images)
+- A running PostgreSQL instance — the quickest way is to start just the database container:
+
+  ```bash
+  docker compose up postgres
+  ```
+
+### Start each tier
+
+Run these steps in order, each in its own terminal:
+
+1. **Apply database migrations** (`src/db/`)
+
+   ```bash
+   cd src/db
+   DATABASE_URL=postgres://app:app@localhost:5432/app npm run migrate
+   ```
+
+2. **Start the API** on port 3001 (`src/api/`)
+
+   ```bash
+   cd src/api
+   DATABASE_URL=postgres://app:app@localhost:5432/app npm run dev
+   ```
+
+3. **Start the web frontend** on port 3000 (`src/web/`)
+
+   ```bash
+   cd src/web
+   API_URL=http://localhost:3001 npm run dev
+   ```
+
+Once all three are running, open [http://localhost:3000](http://localhost:3000).
+
 ## Project structure
 
 ```
